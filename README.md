@@ -26,7 +26,7 @@ git clone https://github.com/EJM0/rahmen ~/.zsh/rahmen
 echo 'source ~/.zsh/rahmen/rahmen.plugin.zsh' >> ~/.zshrc
 ```
 
-Load it last, and turn off any other prompt theme. The symbols need a [Nerd Font](https://www.nerdfonts.com). Without one, set `RAHMEN_NERD_FONT=0`.
+Get new versions with `antidote update` (or `git pull`). Turn off any other prompt theme. The symbols need a [Nerd Font](https://www.nerdfonts.com). Without one, set `RAHMEN_NERD_FONT=0`.
 
 ### Complete setup for a new Mac
 
@@ -94,10 +94,9 @@ Set these **before** the prompt is loaded.
 
 ## Development
 
-`rahmen-setup.zsh` carries its own copy of the prompt so that it works as a single download. After editing `rahmen.plugin.zsh`, update it and run the tests:
+The setup loads the prompt from this repository through antidote, so `rahmen.plugin.zsh` is the only copy. Run the tests with:
 
 ```sh
-zsh tools/embed.zsh
 python3 tests/test_rahmen.py
 ```
 

@@ -149,9 +149,6 @@ class Prompt(unittest.TestCase):
 
 
 class Setup(unittest.TestCase):
-    def test_embedded_theme_is_current(self):
-        subprocess.run([ZSH, "-f", ROOT / "tools/embed.zsh", "--check"], check=True, capture_output=True)
-
     @unittest.skipUnless(platform.system() == "Darwin", "setup is macOS only")
     def test_dry_run_keeps_user_lines_and_changes_nothing(self):
         with tempfile.TemporaryDirectory() as home:
@@ -159,7 +156,7 @@ class Setup(unittest.TestCase):
             files = {
                 ".zprofile": 'eval "$(/opt/homebrew/bin/brew shellenv)"\nexport MINE=1\n',
                 ".zshrc": "alias hi='echo hi'\n",
-                ".zsh_plugins.txt": "# Von rahmen-setup erzeugt\nmattmc3/ez-compinit\nme/my-plugin kind:defer\n",
+                ".zsh_plugins.txt": "# Von rahmen-setup erzeugt\nmattmc3/ez-compinit\nEJM0/rahmen\nme/my-plugin kind:defer\n",
             }
             for name, text in files.items():
                 (home / name).write_text(text)
@@ -174,6 +171,9 @@ class Setup(unittest.TestCase):
                 plugins = (stage / ".zsh_plugins.txt").read_text()
                 self.assertIn("me/my-plugin kind:defer", plugins)
                 self.assertEqual(plugins.count("ez-compinit"), 1)
+                self.assertEqual(plugins.count("EJM0/rahmen"), 1)
+                zshrc = (stage / ".zshrc").read_text()
+                self.assertLess(zshrc.index("rahmen/config.zsh"), zshrc.index("source $zp.zsh"))
                 self.assertIn("alias hi=", (stage / ".zsh/local.zsh").read_text())
             finally:
                 shutil.rmtree(stage)
