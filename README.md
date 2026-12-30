@@ -57,10 +57,14 @@ Homebrew and nvm are installed with their official install scripts.
 
 </details>
 
+## Change it later
+
+Type `rahmen-setup` in any terminal. If you use only the prompt, it opens a menu for colors, symbols and timestamps with a live preview. If you used the complete setup, it opens that again with your last choices.
+
 | Command | |
 |---|---|
-| `zsh ~/.zsh/rahmen-setup.zsh --theme` | change only the look |
-| `zsh ~/.zsh/rahmen-setup.zsh --restore` | go back to an earlier backup |
+| `rahmen-setup --theme` | change only the look |
+| `rahmen-setup --restore` | go back to an earlier backup |
 
 ## Reading the prompt
 
@@ -77,7 +81,7 @@ Homebrew and nvm are installed with their official install scripts.
 
 ## Options
 
-Set these **before** the prompt is loaded.
+`rahmen-setup` covers most of these and saves them in `~/.zsh/rahmen/config.zsh`. To set them by hand, put them in `~/.zshrc` **before** the prompt is loaded. Choices saved by the menu win.
 
 | Option | Default | |
 |---|---|---|

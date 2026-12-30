@@ -7,6 +7,8 @@
 #   zsh rahmen-setup.zsh --restore    eine frühere Sicherung zurückholen
 #   zsh rahmen-setup.zsh --yes        ohne Fragen, mit den letzten Einstellungen
 #
+# Ist der Prompt geladen, genügt überall:  rahmen-setup [OPTION]
+#
 # Vor jeder Änderung landet eine Sicherung in ~/.zsh-backup/.
 [ -n "$ZSH_VERSION" ] || exec /bin/zsh -f "$0" "$@"
 
@@ -312,7 +314,6 @@ typeset -U path fpath   # keine doppelten Einträge, auch nach "reload"
 [[ -r ~/.zsh/options.zsh ]] && source ~/.zsh/options.zsh
 
 # 2. Plugins und Prompt laden (Liste: ~/.zsh_plugins.txt)
-[[ -r ~/.zsh/rahmen/config.zsh ]] && source ~/.zsh/rahmen/config.zsh
 fpath=(~/.zsh/completions $fpath)
 zp=~/.zsh_plugins
 antidote_file=${HOMEBREW_PREFIX:-/opt/homebrew}/opt/antidote/share/antidote/antidote.zsh
@@ -435,7 +436,7 @@ EOF
 gen_theme() {
   local stamp=$V[c_stamp] side=$V[c_side]
   [[ $side == off ]] && { stamp= side=left }
-  print -r -- "$OURS. Ändern mit: zsh ~/.zsh/rahmen-setup.zsh --theme"
+  print -r -- "$OURS. Ändern mit: rahmen-setup --theme"
   print -r -- "RAHMEN_COLOR=${(qq)V[c_color]}"
   print -r -- "RAHMEN_NERD_FONT=$V[c_nerd]"
   print -r -- "RAHMEN_TRANSIENT=$V[c_trans]"
@@ -603,6 +604,7 @@ step() {  # TITEL BEFEHL...
 }
 
 preflight() {
+  [[ $MODE == theme ]] && return 0   # das Aussehen lässt sich überall ändern
   [[ $(uname -s) == Darwin ]] || die 'Dieses Setup ist für macOS gedacht.'
   (( EUID )) || die 'Bitte ohne sudo starten.'
   # Unter Rosetta meldet uname x86_64, obwohl der Mac einen M-Chip hat.
@@ -680,17 +682,15 @@ finish() {
 }
 
 run_theme() {
-  [[ -r ~/.zsh/rahmen/config.zsh ]] && grep -qsF -- $OURS ~/.zshrc ||
-    die 'Der Prompt ist noch nicht über dieses Setup eingerichtet.'
   tui_start
   form 'Aussehen ändern' '↑↓ wählen · ←→ ändern · e eingeben · Enter speichern · b Ende' \
     c_color c_nerd c_trans c_side c_stamp c_exec c_batt '-' !preview ||
     { tui_stop; print 'Nichts verändert.'; exit 0 }
   tui_stop
   backup theme || die 'Sicherung fehlgeschlagen, nichts verändert.'
-  gen_theme > ~/.zsh/rahmen/config.zsh &&
+  mkdir -p ~/.zsh/rahmen && gen_theme > ~/.zsh/rahmen/config.zsh &&
     gen_conf > ~/.zsh/setup.conf || die 'Speichern fehlgeschlagen.'
-  print 'Gespeichert. Mit "exec zsh" ist es sofort aktiv.'
+  print 'Gespeichert. Andere offene Fenster übernehmen es nach "exec zsh".'
 }
 
 restore_info() {
@@ -731,7 +731,7 @@ for a in "$@"; do
     --theme)   MODE=theme ;;
     --restore) MODE=restore ;;
     --yes)     yes=1 ;;
-    -h|--help) sed -n '2,10p' $ZSH_ARGZERO | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,12p' $ZSH_ARGZERO | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) print -u2 -r -- "Unbekannte Option: $a (Hilfe: --help)"; exit 2 ;;
   esac
 done

@@ -11,7 +11,9 @@
 #
 # Einbinden:  source ~/.zsh/rahmen/rahmen.plugin.zsh
 #
-# Optionen (in der .zshrc VOR dem source setzen):
+# Aussehen im Menü ändern:  rahmen-setup   (gespeichert in ~/.zsh/rahmen/config.zsh)
+#
+# Optionen von Hand (in der .zshrc VOR dem source setzen, das Menü hat Vorrang):
 #   RAHMEN_COLOR='#CB4B16'     Rahmenfarbe
 #   RAHMEN_NERD_FONT=1         0 = ohne Nerd-Font-Symbole
 #   RAHMEN_EXEC_MIN=1          Laufzeit erst ab so vielen Sekunden zeigen
@@ -32,6 +34,9 @@ zmodload zsh/zle zsh/datetime zsh/system
 autoload -Uz add-zsh-hook
 # Terminals ohne 24-Bit-Farbe bekommen die nächste passende der 256 Farben.
 [[ $COLORTERM == (truecolor|24bit) ]] || zmodload zsh/nearcolor 2>/dev/null
+
+typeset -g _rahmen_dir=${${(%):-%x}:A:h}
+[[ -r ~/.zsh/rahmen/config.zsh ]] && source ~/.zsh/rahmen/config.zsh
 
 typeset -g  RAHMEN_COLOR=${RAHMEN_COLOR:-'#CB4B16'}
 typeset -g  RAHMEN_NERD_FONT=${RAHMEN_NERD_FONT:-1}
@@ -420,6 +425,19 @@ rahmen-info() {
       pre='   '
     done
   done
+}
+
+# Öffnet das Setup erneut. Wer nur den Prompt nutzt, bekommt nur das Menü für das
+# Aussehen, denn das volle Setup ersetzt die .zshrc.
+rahmen-setup() {
+  local script=$_rahmen_dir/rahmen-setup.zsh
+  [[ -r $script ]] || script=~/.zsh/rahmen-setup.zsh
+  [[ -r $script ]] || { print -u2 'rahmen-setup.zsh nicht gefunden.'; return 1 }
+  (( $# )) || grep -qsF '# Von rahmen-setup erzeugt' ~/.zshrc || set -- --theme
+  command zsh -f $script "$@" || return
+  # Neues Aussehen sofort in diesem Fenster zeigen.
+  [[ -r ~/.zsh/rahmen/config.zsh ]] && source ~/.zsh/rahmen/config.zsh
+  return 0
 }
 
 _rahmen_precmd() {

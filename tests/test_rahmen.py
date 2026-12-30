@@ -91,6 +91,9 @@ class Prompt(unittest.TestCase):
         git(long, "init", "-q", "-b", "feature/a-really-long-branch-name-that-keeps-going")
         git(evil, "init", "-q", "-b", "x$(touch${IFS}PWNED)%F{red}")
         cls.evil = evil
+        cls.menu, managed = home / "menu", home / "managed"
+        cls.menu.mkdir(); managed.mkdir()
+        (managed / ".zshrc").write_text("# Von rahmen-setup erzeugt\n")
         jobs = {
             "clean": (clean,), "changed": (changed,), "ahead": (ahead,), "conflict": (conflict,),
             "long": (long,), "evil": (evil, ["\r"]),
@@ -102,6 +105,9 @@ class Prompt(unittest.TestCase):
             "ssh": (home, (), 100, {"SSH_CONNECTION": "1 2 3 4"}),
             "user": (home, (), 100, None, "RAHMEN_USER=1"),
             "never": (home, (), 100, None, "RAHMEN_USER=0"),
+            # l = next color, Enter = save
+            "menu": (cls.menu, ["rahmen-setup\r", "l", "\r"], 100, {"HOME": str(cls.menu)}),
+            "managed": (managed, ["rahmen-setup\r", "q"], 100, {"HOME": str(managed)}),
             "info": (home, ["echo one\r", "rahmen-info 1\r"]),
         }
         with ProcessPoolExecutor(4) as pool:
@@ -145,6 +151,15 @@ class Prompt(unittest.TestCase):
         self.assertRegex(last_prompt(self.out["ssh"]), r"┏\[[^\]@]+@[^\]]+\]")
         self.assertRegex(last_prompt(self.out["user"]), r"┏\[[^\]@]+\]")
 
+    def test_setup_command_changes_the_look_at_once(self):
+        self.assertIn("Aussehen ändern", ANSI.sub("", self.out["menu"]))
+        self.assertIn("RAHMEN_COLOR='#7AA2F7'", (self.menu / ".zsh/rahmen/config.zsh").read_text())
+        self.assertIn("\x1b[38;2;122;162;247m[", self.out["menu"][self.out["menu"].rindex("┏"):])
+        self.assertFalse((self.menu / ".zshrc").exists())
+
+    def test_setup_command_reopens_the_full_setup(self):
+        self.assertIn("Setup 1/4", ANSI.sub("", self.out["managed"]))
+
     def test_info(self): self.assertIn("[OK]", ANSI.sub("", self.out["info"]))
 
 
@@ -172,8 +187,6 @@ class Setup(unittest.TestCase):
                 self.assertIn("me/my-plugin kind:defer", plugins)
                 self.assertEqual(plugins.count("ez-compinit"), 1)
                 self.assertEqual(plugins.count("EJM0/rahmen"), 1)
-                zshrc = (stage / ".zshrc").read_text()
-                self.assertLess(zshrc.index("rahmen/config.zsh"), zshrc.index("source $zp.zsh"))
                 self.assertIn("alias hi=", (stage / ".zsh/local.zsh").read_text())
             finally:
                 shutil.rmtree(stage)
