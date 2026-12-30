@@ -101,6 +101,7 @@ class Prompt(unittest.TestCase):
             "local": (home,),
             "ssh": (home, (), 100, {"SSH_CONNECTION": "1 2 3 4"}),
             "user": (home, (), 100, None, "RAHMEN_USER=1"),
+            "never": (home, (), 100, None, "RAHMEN_USER=0"),
             "info": (home, ["echo one\r", "rahmen-info 1\r"]),
         }
         with ProcessPoolExecutor(4) as pool:
@@ -138,7 +139,9 @@ class Prompt(unittest.TestCase):
     def test_paused_job(self): self.assertIn("[✦1]", last_prompt(self.out["ctrl_z"]))
 
     def test_user_only_when_useful(self):
-        self.assertTrue(last_prompt(self.out["local"]).startswith("┏\r"))
+        self.assertRegex(last_prompt(self.out["local"]), r"┏\[[^\]@]+\]\r")
+        self.assertNotRegex(ANSI.sub("", self.out["clean"]), r"┏\[[^\] ]+\]")  # not even briefly
+        self.assertTrue(last_prompt(self.out["never"]).startswith("┏\r"))
         self.assertRegex(last_prompt(self.out["ssh"]), r"┏\[[^\]@]+@[^\]]+\]")
         self.assertRegex(last_prompt(self.out["user"]), r"┏\[[^\]@]+\]")
 

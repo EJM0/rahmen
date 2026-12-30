@@ -6,7 +6,7 @@ A fast, framed two-line prompt for ZSH. *Rahmen* is German for "frame".
 
 - **Never waits.** Git, tool versions and battery load in the background.
 - **Keeps scrollback short.** Once you press Enter (or Ctrl-C), an old prompt shrinks to a timestamp and your command.
-- **Shows only what matters.** Username over SSH, run time for slower commands, battery when it is low.
+- **Shows only what matters.** Username outside git repos and over SSH, run time for slower commands, battery when it is low.
 - **Pure ZSH.** No extra programs for the prompt itself.
 
 ## Install
@@ -83,7 +83,7 @@ Set these **before** the prompt is loaded.
 |---|---|---|
 | `RAHMEN_COLOR` | `'#CB4B16'` | frame color |
 | `RAHMEN_NERD_FONT` | `1` | `0` uses plain symbols |
-| `RAHMEN_USER` | `auto` | username over SSH or as root; `1` always, `0` never |
+| `RAHMEN_USER` | `auto` | username outside git repos, over SSH (with hostname) or as root; `1` always, `0` never |
 | `RAHMEN_BRANCH_MAX` | `30` | shorten longer branch names |
 | `RAHMEN_EXEC_MIN` | `1` | show run time from this many seconds |
 | `RAHMEN_BATTERY_BELOW` | `15` | show battery below this percentage (macOS) |

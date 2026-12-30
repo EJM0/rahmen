@@ -494,7 +494,8 @@ cat <<'RAHMEN_PLUGIN_EOF'
 #   RAHMEN_TRANSIENT=1         0 = alte Prompts nicht schrumpfen
 #   RAHMEN_STAMP='%d.%m. %H:%M'   Datum am geschrumpften Prompt, leer = keins
 #   RAHMEN_STAMP_SIDE=left     right = Datum an den rechten Rand
-#   RAHMEN_USER=auto           user@host nur bei SSH oder root, 1 = immer, 0 = nie
+#   RAHMEN_USER=auto           Benutzer nur außerhalb von Git-Repos, bei SSH (mit Host)
+#                              oder als root, 1 = immer, 0 = nie
 #   RAHMEN_BRANCH_MAX=30       längere Branch-Namen in der Mitte kürzen
 #   RAHMEN_TOOLS=(node python rust dart lua crystal)   Projektversionen
 #
@@ -909,8 +910,10 @@ _rahmen_precmd() {
   fi
 
   _rahmen_user= _rahmen_head= _rahmen_jobs=
+  # Die Suche nach .git läuft sofort mit, sonst würde der Name in Repos kurz aufblitzen.
   if [[ $RAHMEN_USER == 1 ]] ||
-     [[ $RAHMEN_USER == auto && ( -n $SSH_CONNECTION || $EUID == 0 ) ]]; then
+     { [[ $RAHMEN_USER == auto ]] &&
+       { [[ -n $SSH_CONNECTION || $EUID == 0 ]] || ! _rahmen_find_up .git } }; then
     _rahmen_box '' "%n${SSH_CONNECTION:+@%m}"; _rahmen_user=$REPLY
   fi
   if (( EUID == 0 )); then
